@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self'; connect-src 'self' blob:" />
+    <title>SubMaker</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-mode="atelier" data-tone="light">
+    <canvas id="stage"></canvas>
+    <svg id="overlay"></svg>
+    <header>
+      <button id="library-toggle" aria-label="Caissons"><svg viewBox="0 0 20 20"><path d="M3 5.5h14M3 10h14M3 14.5h14" /></svg></button>
+      <input id="title" spellcheck="false" aria-label="Nom" />
+      <nav id="modes">
+        <button id="design">Concevoir</button>
+        <button data-mode="atelier">Atelier</button>
+        <button data-mode="ecoute">Écoute</button>
+        <button data-mode="decoupe">Découpe</button>
+        <button data-mode="fabrication">Fabrication</button>
+      </nav>
+    </header>
+    <aside id="left"></aside>
+    <aside id="right"></aside>
+    <section id="bottom"></section>
+    <p id="notice" role="status"></p>
+    <div id="drawer" inert></div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

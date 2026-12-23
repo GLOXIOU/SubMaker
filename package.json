@@ -1,0 +1,56 @@
+{
+  "name": "submaker",
+  "productName": "SubMaker",
+  "version": "1.2.0",
+  "description": "Conception de caissons de basse",
+  "author": "GLOXIOU",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.mjs\"",
+    "vendor": "node scripts/vendor.mjs",
+    "dist": "electron-builder --win",
+    "icon": "electron scripts/icon.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/national-park": "^5.3.1",
+    "@kninnug/constrainautor": "^4.1.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "delaunator": "^5.1.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "pdfjs-dist": "^6.5.438",
+    "robust-predicates": "^3.0.3",
+    "tesseract.js": "^7.0.0",
+    "three": "^0.188.0"
+  },
+  "build": {
+    "appId": "fr.gloxiou.submaker",
+    "files": [
+      "app/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "electronLanguages": [
+      "fr",
+      "en-US"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "SubMaker",
+      "artifactName": "SubMaker-${version}.${ext}"
+    }
+  }
+}
