@@ -16,6 +16,17 @@ export function thumbnail(cabinet, driver) {
   return holder;
 }
 
+export function filePicker(app) {
+  const file = el('input', { type: 'file', accept: '.pdf,.png,.jpg,.jpeg,.webp,.wdr,.txt,.csv', multiple: true, hidden: true, onchange: async () => {
+    const files = [...file.files];
+    file.value = '';
+    if (files.length) await openFiles(app, files);
+  } });
+  return file;
+}
+
+export const PENCIL = 'M4 16l1-4 8-8 3 3-8 8zM11.5 5.5l3 3';
+
 export function openDrivers(app, anchor) {
   const list = el('div', { class: 'driver-list' });
   const search = el('input', { type: 'text', class: 'search', 'aria-label': 'Rechercher', spellcheck: false });
@@ -26,7 +37,7 @@ export function openDrivers(app, anchor) {
         closePopover();
         app.setDriver(driver);
       } }, el('span', {}, fullName(driver)), el('i', {}, `Fs ${number(driver.fs)}`), el('i', {}, `Xmax ${number(driver.xmax, driver.xmax % 1 ? 1 : 0)}`), el('i', {}, `${number(driver.power)} W`)),
-      el('button', { type: 'button', class: 'glyph', 'aria-label': own ? 'Modifier' : 'Modifier une copie', title: own ? 'Modifier' : 'Modifier une copie', onclick: () => openDriver(app, driver, !own) }, icon('M4 16l1-4 8-8 3 3-8 8zM11.5 5.5l3 3')),
+      el('button', { type: 'button', class: 'glyph', 'aria-label': own ? 'Modifier' : 'Modifier une copie', title: own ? 'Modifier' : 'Modifier une copie', onclick: () => openDriver(app, driver, !own) }, icon(PENCIL)),
       own && el('button', { type: 'button', class: 'glyph', 'aria-label': 'Supprimer', title: 'Supprimer', onclick: () => app.removeDriver(driver) && fill() }, icon('M4 6h12M8 6V4h4v2M6 6l.7 10h6.6L14 6')),
     );
   };
@@ -40,7 +51,7 @@ export function openDrivers(app, anchor) {
   };
   search.addEventListener('input', fill);
   fill();
-  const file = el('input', { type: 'file', accept: '.pdf,.png,.jpg,.jpeg,.webp,.wdr,.txt,.csv', multiple: true, hidden: true, onchange: () => file.files.length && openFiles(app, [...file.files]) });
+  const file = filePicker(app);
   popover(anchor, el('div', { class: 'drivers' }, search, list, el('div', { class: 'ways' },
     el('button', { type: 'button', class: 'main', onclick: () => file.click() }, 'Importer des fiches'),
     el('button', { type: 'button', class: 'plain', onclick: () => openClipboard(app) }, 'Coller un lien ou du texte'),

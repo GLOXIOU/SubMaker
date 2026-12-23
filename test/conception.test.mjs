@@ -42,6 +42,27 @@ test('une valeur incohérente est signalée', () => {
   assert.deepEqual(deduce({ fs, re, qms, qes, sd, mms, xmax, bl: lex.bl / 2 }).doubts.map(({ key }) => key), ['bl']);
 });
 
+test('un haut-parleur saisi à la main se conçoit de A à Z', async () => {
+  const { values, missing, guessed } = deduce({ fs: 35, re: 5.6, qms: 4, qes: 0.4, mms: 70, sd: 350, xmax: 8, power: 300, outer: 260, cutout: 232, depth: 115 });
+  assert.deepEqual(missing, []);
+  assert.ok(guessed.has('bolts'));
+  const driver = assemble({ id: 'perso-essai', brand: 'Maison', model: 'M10', values });
+  assert.deepEqual([driver.size, driver.bolts], [10, 246]);
+  const wish = { from: 45, to: 110, count: 1 };
+  const limits = { height: 700, width: 500, depth: 600 };
+  const first = draft({ kind: 'reflex', driver, limits, wish });
+  const { cabinet, report: result } = await refine({ cabinet: first.cabinet, driver, limits, wish, sigma: 0.35, generations: 6, seed: 7 });
+  assert.equal(cabinet.driver.ref, 'perso-essai');
+  assert.deepEqual(verify(cabinet, driver), []);
+  assert.ok(result);
+});
+
+test('un entraxe de vis hors du saladier est signalé', () => {
+  const { outer, cutout } = lex;
+  assert.deepEqual(deduce({ outer, cutout, bolts: outer + 5 }).doubts.map(({ key }) => key), ['bolts']);
+  for (const driver of DRIVERS) assert.equal(deduce(driver).doubts.some(({ key }) => key === 'bolts'), false, driver.id);
+});
+
 test('deux haut-parleurs côte à côte valent deux caissons', () => {
   const single = build('reflex', lex);
   const double = setDrivers(build('reflex', lex), lex, 2);

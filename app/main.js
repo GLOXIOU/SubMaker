@@ -152,7 +152,7 @@ class App {
       this.listen.take(file);
     });
     addEventListener('paste', (event) => {
-      if (event.target.matches?.('input') || document.querySelector('dialog[open]')) return;
+      if (event.target.matches?.('input') || document.querySelector('dialog[open]:not(.design)')) return;
       const [file] = event.clipboardData.files;
       if (file && isSheet(file)) openFiles(this, [...event.clipboardData.files].filter(isSheet));
       else openText(this, event.clipboardData.getData('text/plain'), true);
@@ -324,6 +324,8 @@ class App {
   notice(text, { action, run, ms = 3600 } = {}) {
     const node = $('#notice');
     node.replaceChildren(el('span', {}, text), ...(action ? [el('button', { type: 'button', onclick: run }, action)] : []));
+    if (node.matches(':popover-open')) node.hidePopover();
+    node.showPopover();
     node.classList.add('shown');
     clearTimeout(this.noticeTimer);
     this.noticeTimer = setTimeout(() => node.classList.remove('shown'), action ? 8000 : ms);

@@ -376,6 +376,7 @@ export function deduce(given) {
     set('outer', body[1], true);
     set('cutout', v.outer * (body[2] / body[1]), true);
     set('depth', body[3], true);
+    if (v.outer > v.cutout) set('bolts', (v.outer + v.cutout) / 2, true);
   }
   if (v.re) set('le', 0.3 * v.re, true);
 
@@ -388,6 +389,7 @@ export function deduce(given) {
   compare('vas', (AIR * area * area * 1000) / (omega * omega * (v.mms / 1000)), 0.25);
   compare('qts', (v.qms * v.qes) / (v.qms + v.qes), 0.13);
   if (v.cutout && v.outer && v.cutout >= v.outer) doubts.push({ key: 'cutout', given: v.cutout, expected: NaN });
+  else if (v.bolts <= v.cutout || v.bolts >= v.outer) doubts.push({ key: 'bolts', given: v.bolts, expected: (v.outer + v.cutout) / 2 });
   const missing = ['fs', 're', 'qms', 'qes', 'mms', 'sd', 'xmax', 'power', 'outer', 'cutout', 'depth'].filter((key) => v[key] === undefined);
   return { values: v, derived, guessed, missing, doubts };
 }
@@ -412,7 +414,7 @@ export function assemble({ id, brand, model, values }) {
     outer: round(rest.outer, 1),
     cutout: round(rest.cutout, 1),
     coil: rest.coil ?? Math.min(100, rest.cutout * 0.27),
-    bolts: rest.bolts ?? (rest.outer + rest.cutout) / 2,
+    bolts: round(rest.bolts ?? (rest.outer + rest.cutout) / 2, 1),
   };
 }
 

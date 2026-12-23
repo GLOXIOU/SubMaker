@@ -9,7 +9,7 @@ const FIELDS = {
   ],
   Puissance: [['power', 'Puissance', 'W', 0, 10, 12000], ['impedance', 'Impédance', 'Ω', 0, 1, 32]],
   Dimensions: [
-    ['outer', 'Diamètre', 'mm', 1, 90, 700], ['cutout', 'Perçage', 'mm', 1, 80, 680], ['depth', 'Profondeur', 'mm', 0, 30, 450], ['coil', 'Bobine', 'mm', 0, 18, 200], ['weight', 'Poids', 'kg', 1, 0.3, 60],
+    ['outer', 'Diamètre', 'mm', 1, 90, 700], ['cutout', 'Perçage', 'mm', 1, 80, 680], ['bolts', 'Entraxe vis', 'mm', 1, 82, 698], ['depth', 'Profondeur', 'mm', 0, 30, 450], ['coil', 'Bobine', 'mm', 0, 18, 200], ['magnet', 'Aimant', 'mm', 0, 30, 400], ['weight', 'Poids', 'kg', 1, 0.3, 60],
   ],
 };
 const NAMES = Object.fromEntries(Object.values(FIELDS).flat().map(([key, name, unit, digits]) => [key, { name, unit, digits }]));
@@ -30,8 +30,8 @@ export async function openFiles(app, files) {
     else failed.push(file.name);
   }
   app.quiet();
-  if (failed.length) app.notice(`Illisible : ${failed.join(', ')}`);
   if (drafts.length) review(app, drafts);
+  if (failed.length) app.notice(`Illisible : ${failed.join(', ')}`);
 }
 
 export function openText(app, text, silent) {
@@ -89,15 +89,22 @@ async function keep(app, draft, values) {
   return driver;
 }
 
+function deliver(app, driver, several) {
+  const own = driver.id === app.driver.id;
+  if (own || (!several && !app.design.dialog)) app.setDriver(driver, true);
+  if (app.design.dialog) app.design.take(driver, several);
+}
+
 async function review(app, drafts, place = 0, added = 0) {
   const total = drafts.length;
   if (place >= total) {
     if (total > 1) app.notice(added ? `${added} ${added > 1 ? 'haut-parleurs ajoutés' : 'haut-parleur ajouté'}` : 'Aucun ajout');
+    if (added && total > 1 && app.design.dialog) app.design.run();
     return;
   }
   const next = (count) => review(app, drafts, place + 1, added + count);
   const finish = (driver) => {
-    if (total === 1 || driver.id === app.driver.id) app.setDriver(driver, true);
+    deliver(app, driver, total > 1);
     if (total > 1) next(1);
   };
   const rest = drafts.slice(place);
@@ -111,7 +118,7 @@ async function review(app, drafts, place = 0, added = 0) {
       }
       const driver = await keep(app, draft, deduce(draft.values).values);
       draft.source?.pdf?.loadingTask?.destroy();
-      if (driver.id === app.driver.id) app.setDriver(driver, true);
+      deliver(app, driver, true);
       count++;
     }
     drafts.splice(place, rest.length, ...rest.filter((draft) => !left.includes(draft)), ...left);
@@ -129,7 +136,7 @@ export async function openDriver(app, driver, copy) {
     if (stored.extension === 'pdf') source.pdf = await openPdf(source.bytes).catch(() => null);
   }
   closePopover();
-  edit(app, { id: copy ? null : driver?.id, brand: driver?.brand ?? '', model: driver ? `${driver.model}${copy ? ' modifié' : ''}` : '', values, source }, { finish: (saved) => app.setDriver(saved, true) });
+  edit(app, { id: copy ? null : driver?.id, brand: driver?.brand ?? '', model: driver ? `${driver.model}${copy ? ' modifié' : ''}` : '', values, source }, { finish: (saved) => deliver(app, saved) });
 }
 
 async function show(source, viewer) {
@@ -153,7 +160,7 @@ async function show(source, viewer) {
 function edit(app, { id = null, brand, model, values, source = null, image = false, drawn = [], count }, { finish, skip = null, all = null, step = '' }) {
   const faint = new Set(drawn);
   const message = image ? 'Lu sur une image : vérifie chaque valeur.' : source && count < 4 ? 'Valeurs introuvables sur cette fiche : recopie-les.' : '';
-  document.querySelector('dialog.sheet')?.remove();
+  document.querySelector('dialog.sheet:not(.design)')?.remove();
   const given = { ...values };
   let result = deduce(given);
   const nodes = {};

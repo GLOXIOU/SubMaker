@@ -208,7 +208,8 @@ progress::-webkit-progress-value { background: var(--ink); }
 .labels .lit { background: #161515; color: #fff; }
 
 #notice, #trouble { position: fixed; left: 50%; translate: -50% 12px; display: flex; gap: 14px; align-items: center; opacity: 0; visibility: hidden; transition: opacity 0.2s, translate 0.3s var(--out), visibility 0s 0.3s; font-weight: 600; }
-#notice { bottom: 28px; padding: 11px 18px; background: #161515; color: #fff; border-radius: 10px; z-index: 10; }
+[hidden] { display: none !important; }
+#notice { inset: auto auto 28px 50%; margin: 0; border: 0; overflow: visible; padding: 11px 18px; background: #161515; color: #fff; border-radius: 10px; z-index: 10; }
 #notice button { color: #ffc98f; font-weight: 600; }
 #trouble { top: 52px; padding: 5px 12px; background: #b9290f; color: #fff; border-radius: 8px; z-index: 4; }
 #notice.shown, #trouble.shown { opacity: 1; visibility: visible; translate: -50% 0; transition: opacity 0.2s, translate 0.35s var(--out), visibility 0s; }
@@ -270,7 +271,16 @@ select option, select optgroup { background: var(--paper); color: var(--ink); }
 .asks h2 { font-size: 24px; font-weight: 700; margin: 0; }
 .asks section { display: grid; gap: 9px; padding-top: 14px; border-top: 1px solid var(--line); }
 .asks .main { margin-top: 6px; flex: none; }
-.offers { flex: 1; min-width: 0; overflow: auto; padding: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 12px; align-content: start; background: color-mix(in srgb, var(--ink) 7%, var(--paper)); }
+.speaker-pick { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.speaker-pick .glyph { width: 28px; height: 28px; }
+.speaker-pick select { max-width: 140px; }
+.field:has(.speaker-pick) > span { white-space: nowrap; }
+.intake { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; }
+.intake button { height: 32px; border-radius: 8px; font-weight: 600; background: color-mix(in srgb, var(--ink) 7%, var(--paper)); }
+.intake button:hover, .speaker-pick .glyph:hover, .close:hover { background: var(--line); }
+.results { flex: 1; min-width: 0; display: flex; flex-direction: column; background: color-mix(in srgb, var(--ink) 7%, var(--paper)); }
+.close { align-self: flex-end; margin: 9px 12px; }
+.offers { flex: 1; min-height: 0; overflow: auto; padding: 0 24px 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: 12px; align-content: start; }
 .offer { display: grid; gap: 12px; padding: 18px; border-radius: 12px; background: var(--paper); text-align: left; transition: box-shadow 0.2s, scale 0.15s var(--out); }
 .offer:hover { box-shadow: 0 10px 34px #00000024; }
 .offer .thumbnail svg { width: 100%; height: 132px; }
